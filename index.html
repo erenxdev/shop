@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>COPY SHOP — Print-Run Streetwear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEAE3;
+    --paper-dim:#E2DED2;
+    --ink:#111111;
+    --ink-soft: rgba(17,17,17,0.62);
+    --ink-faint: rgba(17,17,17,0.14);
+    --riso:#FF2E93;
+    --riso-dim:#D41C74;
+    --paper-on-ink: rgba(237,234,227,0.75);
+    --paper-on-ink-faint: rgba(237,234,227,0.14);
+    --font-display: 'Archivo Black', sans-serif;
+    --font-body: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block; max-width:100%;}
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none;}
+  input{font-family:inherit;}
+
+  :focus-visible{
+    outline: 2px solid var(--riso);
+    outline-offset: 3px;
+  }
+
+  .wrap{
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  h1,h2,h3{
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+  }
+
+  .kicker{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--riso);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 16px;
+  }
+  .kicker::before{
+    content:"";
+    width:24px; height:2px;
+    background: var(--riso);
+    display:inline-block;
+  }
+  section.on-ink .kicker{ color: var(--riso); }
+
+  /* crop marks */
+  .crop{
+    position:absolute;
+    width:16px; height:16px;
+    pointer-events:none;
+  }
+  .crop::before, .crop::after{ content:""; position:absolute; background: currentColor; }
+  .crop::before{ width:16px; height:1.5px; top:7px; left:0; }
+  .crop::after{ width:1.5px; height:16px; left:7px; top:0; }
+  .crop.tl{ top:18px; left:18px; color: var(--paper-on-ink-faint); }
+  .crop.tr{ top:18px; right:18px; color: var(--paper-on-ink-faint); }
+  .crop.bl{ bottom:18px; left:18px; color: var(--paper-on-ink-faint); }
+  .crop.br{ bottom:18px; right:18px; color: var(--paper-on-ink-faint); }
+
+  /* ---------- NAV ---------- */
+  header.site-nav{
+    position: sticky;
+    top:0;
+    z-index: 50;
+    background: rgba(237,234,227,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 2px solid var(--ink);
+  }
+  .nav-inner{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family: var(--font-display);
+    font-size:1.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .logo .stamp{
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    transform: rotate(-3deg);
+  }
+  .nav-links{
+    display:flex;
+    gap: 28px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .nav-links a{ transition: color .2s ease; }
+  .nav-links a:hover{ color: var(--riso); }
+  .nav-cta{
+    font-family: var(--font-mono);
+    font-size:0.76rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-weight:700;
+    padding: 10px 18px;
+    background: var(--ink);
+    color: var(--paper);
+    transition: background .2s ease;
+    white-space:nowrap;
+  }
+  .nav-cta:hover{ background: var(--riso); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 100px 32px 70px;
+    overflow:hidden;
+  }
+  .halftone-bg{
+    position:absolute;
+    top:-10%; right:-8%;
+    width:520px; height:520px;
+    opacity:0.35;
+    z-index:0;
+  }
+  .hero-inner{
+    position:relative;
+    z-index:1;
+    max-width:1200px;
+    margin:0 auto;
+  }
+  .drop-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    background: var(--riso);
+    color: var(--ink);
+    padding: 6px 14px;
+    margin-bottom: 26px;
+    letter-spacing: 0.03em;
+  }
+  .hero h1{
+    font-size: clamp(3rem, 8vw, 6rem);
+    max-width: 14ch;
+  }
+  .hero h1 .riso-text{ color: var(--riso); }
+  .hero p.lede{
+    margin-top: 22px;
+    font-size: 1.05rem;
+    color: var(--paper-on-ink);
+    max-width: 44ch;
+  }
+  .hero-actions{
+    display:flex;
+    gap:14px;
+    margin-top: 32px;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    background: var(--riso);
+    color: var(--ink);
+    padding: 15px 26px;
+    font-family: var(--font-mono);
+    font-weight:700;
+    font-size:0.82rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .btn-primary:hover{ background:#ff5cad; transform: translateY(-1px); }
+  .btn-ghost{
+    padding: 15px 22px;
+    font-family: var(--font-mono);
+    font-size:0.82rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--paper);
+    border: 1px solid var(--paper-on-ink-faint);
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .btn-ghost:hover{ border-color: var(--riso); background: rgba(255,46,147,0.08); }
+
+  .stock-bar-wrap{
+    margin-top: 46px;
+    max-width: 420px;
+  }
+  .stock-label{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--paper-on-ink);
+    display:flex;
+    justify-content:space-between;
+    margin-bottom: 8px;
+  }
+  .stock-label .num{ color: var(--riso); }
+  .stock-bar{
+    height: 8px;
+    background: var(--paper-on-ink-faint);
+    position:relative;
+    overflow:hidden;
+  }
+  .stock-bar .fill{
+    position:absolute; left:0; top:0; bottom:0;
+    width: 29%;
+    background: repeating-linear-gradient(45deg, var(--riso) 0 6px, #ff5cad 6px 12px);
+  }
+
+  /* ---------- SECTION SCAFFOLD ---------- */
+  section{ padding: 92px 0; position:relative; }
+  section.on-ink{ background: var(--ink); color: var(--paper); }
+  .section-head{
+    max-width: 620px;
+    margin-bottom: 48px;
+  }
+  .section-head h2{
+    font-size: clamp(2rem, 4vw, 2.8rem);
+  }
+  .section-head p{
+    margin-top: 14px;
+    font-size: 1.02rem;
+    text-transform:none;
+    font-family: var(--font-body);
+  }
+  .section-head p{ color: var(--ink-soft); }
+  section.on-ink .section-head p{ color: var(--paper-on-ink); }
+
+  /* ---------- DROP GRID ---------- */
+  .drop{ background: var(--paper); }
+  .drop-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--ink-faint);
+    border: 2px solid var(--ink);
+  }
+  .item-card{
+    background: var(--paper);
+    padding: 0;
+    display:flex;
+    flex-direction:column;
+  }
+  .item-art{
+    aspect-ratio: 1/1;
+    background: var(--paper-dim);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-bottom: 2px solid var(--ink);
+    position:relative;
+    overflow:hidden;
+  }
+  .item-art svg{ width:60%; }
+  .item-body{ padding: 22px 22px 26px; display:flex; flex-direction:column; gap:10px; flex-grow:1; }
+  .item-top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .item-body h3{
+    font-size: 1.15rem;
+  }
+  .print-run{
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-soft);
+    white-space:nowrap;
+  }
+  .item-body .desc{
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    text-transform:none;
+    font-family: var(--font-body);
+    flex-grow:1;
+  }
+  .item-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-top: 1px solid var(--ink-faint);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+  .swatches{ display:flex; gap:6px; }
+  .swatch{ width:14px; height:14px; border-radius:50%; border:1px solid var(--ink-faint); }
+  .price{ font-family: var(--font-mono); font-weight:700; }
+
+  /* ---------- ABOUT (on ink) ---------- */
+  .about-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items:center;
+  }
+  .about-copy p{
+    font-size: 1.02rem;
+    color: var(--paper-on-ink);
+    text-transform:none;
+    font-family: var(--font-body);
+    margin-bottom: 16px;
+    max-width: 48ch;
+  }
+  .about-stats{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+    margin-top: 30px;
+  }
+  .about-stat .num{
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    color: var(--riso);
+  }
+  .about-stat .label{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--paper-on-ink);
+    margin-top: 6px;
+  }
+  .about-visual{
+    border: 1px solid var(--paper-on-ink-faint);
+    aspect-ratio: 4/3;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .about-visual svg{ width:70%; }
+
+  /* ---------- SIZE / REGISTRATION CHART ---------- */
+  .fit{ background: var(--paper); }
+  .reg-card{
+    border: 2px solid var(--ink);
+    position:relative;
+    padding: 20px;
+  }
+  table.reg-table{
+    width:100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+  }
+  table.reg-table th{
+    text-align:left;
+    padding: 12px 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    border-bottom: 2px solid var(--ink);
+  }
+  table.reg-table td{
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--ink-faint);
+  }
+  table.reg-table tr:last-child td{ border-bottom:none; }
+  table.reg-table td:first-child{ font-family: var(--font-display); font-size:0.9rem; }
+
+  /* ---------- PRESS (on ink) ---------- */
+  .press-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+  }
+  .clip{
+    background: var(--paper);
+    color: var(--ink);
+    padding: 24px 22px;
+    transform: rotate(-1.2deg);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.35);
+  }
+  .clip:nth-child(2){ transform: rotate(0.8deg); }
+  .clip:nth-child(3){ transform: rotate(-0.6deg); }
+  .clip .quote{
+    font-size: 0.98rem;
+    text-transform:none;
+    font-family: var(--font-body);
+    font-style: italic;
+  }
+  .clip .who{
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--riso-dim);
+    text-transform: uppercase;
+  }
+
+  /* ---------- NEWSLETTER ---------- */
+  .signup{ background: var(--paper); }
+  .signup-card{
+    background: var(--riso);
+    color: var(--ink);
+    padding: 52px;
+    display:grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 36px;
+    align-items:center;
+    position:relative;
+  }
+  .signup-card h2{ font-size: clamp(1.7rem, 3vw, 2.3rem); }
+  .signup-card p{
+    margin-top: 12px;
+    font-size: 0.96rem;
+    text-transform:none;
+    font-family: var(--font-body);
+    max-width: 40ch;
+  }
+  .signup-form{ display:flex; gap: 10px; }
+  .signup-form input{
+    flex-grow:1;
+    padding: 14px 16px;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.92rem;
+  }
+  .signup-form button{
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-weight:700;
+    padding: 14px 22px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    white-space:nowrap;
+    transition: opacity .2s ease;
+  }
+  .signup-form button:hover{ opacity:0.8; }
+  .form-note{
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    margin-top: 10px;
+    color: rgba(17,17,17,0.6);
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    background: var(--ink);
+    color: var(--paper-on-ink);
+    padding: 56px 0 26px;
+  }
+  .footer-grid{
+    display:grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 40px;
+    padding-bottom: 34px;
+    border-bottom: 1px solid var(--paper-on-ink-faint);
+  }
+  .footer-brand .logo{ color: var(--paper); margin-bottom: 14px; }
+  .footer-brand p{
+    font-size:0.88rem;
+    max-width: 30ch;
+    text-transform:none;
+    font-family: var(--font-body);
+    color: var(--paper-on-ink);
+  }
+  .footer-col h5{
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(237,234,227,0.4);
+    margin-bottom: 16px;
+  }
+  .footer-col a{
+    display:block;
+    font-size: 0.88rem;
+    margin-bottom: 10px;
+    color: var(--paper-on-ink);
+    transition: color .2s ease;
+  }
+  .footer-col a:hover{ color: var(--riso); }
+  .footer-bottom{
+    display:flex;
+    justify-content:space-between;
+    padding-top: 24px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: rgba(237,234,227,0.35);
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 960px){
+    .drop-grid{ grid-template-columns: 1fr 1fr; }
+    .about-grid{ grid-template-columns: 1fr; }
+    .about-visual{ order:-1; max-width: 320px; margin:0 auto; }
+    .press-grid{ grid-template-columns: 1fr; max-width: 440px; }
+    .signup-card{ grid-template-columns: 1fr; padding: 36px 28px; }
+    .footer-grid{ grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px){
+    .nav-links{ display:none; }
+    .wrap, .nav-inner{ padding-left:20px; padding-right:20px; }
+    section{ padding: 64px 0; }
+    .drop-grid{ grid-template-columns: 1fr; }
+    .signup-form{ flex-direction:column; }
+    .footer-grid{ grid-template-columns: 1fr; gap: 26px; }
+    .hero{ padding-top: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="halftone" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="1.7" fill="#EDEAE3"/>
+    </pattern>
+    <pattern id="halftone-ink" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="4.5" cy="4.5" r="1.7" fill="#111111"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="#" class="logo" aria-label="COPY SHOP home">
+      COPY SHOP <span class="stamp">No.04</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#drop">Latest Drop</a>
+      <a href="#about">About</a>
+      <a href="#fit">Size Guide</a>
+      <a href="#press">Press</a>
+    </nav>
+    <a href="#signup" class="nav-cta">Join the list</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="crop tl"></div>
+  <div class="crop tr"></div>
+  <div class="crop bl"></div>
+  <div class="crop br"></div>
+  <svg class="halftone-bg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="url(#halftone)"/></svg>
+  <div class="hero-inner">
+    <div class="drop-tag">● DROP 004 LIVE NOW</div>
+    <h1>Printed small.<br>Worn <span class="riso-text">loud.</span></h1>
+    <p class="lede">Each piece gets a number, pulled by hand. Once a size is gone, it's gone. No restocks. No reprints.</p>
+    <div class="hero-actions">
+      <a href="#drop" class="btn-primary">Shop the drop</a>
+      <a href="#about" class="btn-ghost">How we print</a>
+    </div>
+    <div class="stock-bar-wrap">
+      <div class="stock-label"><span>Drop 004 stock remaining</span><span class="num">29%</span></div>
+      <div class="stock-bar"><div class="fill"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="drop" id="drop">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Print run 004</div>
+      <h2>This week's run.</h2>
+      <p>Six pieces, one screen each. Numbers below are live. What you see is what's left.</p>
+    </div>
+    <div class="drop-grid">
+
+      <div class="item-card">
+        <div class="item-art">
+          <svg viewBox="0 0 120 120" fill="none">
+            <path d="M35 30L20 40V110H100V40L85 30" stroke="#111" stroke-width="2"/>
+            <path d="M35 30C35 38 45 42 60 42C75 42 85 38 85 30" stroke="#111" stroke-width="2"/>
+            <rect x="20" y="45" width="80" height="55" fill="url(#halftone-ink)"/>
+          </svg>
+        </div>
+        <div class="item-body">
+          <div class="item-top"><h3>Oversized Tee</h3><span class="print-run">112/300</span></div>
+          <p class="desc">Heavyweight cotton, boxy cut, single-screen chest print.</p>
+          <div class="item-row">
+            <div class="swatches">
+              <span class="swatch" style="background:#111"></span>
+              <span class="swatch" style="background:#EDEAE3;border-color:#111"></span>
+              <span class="swatch" style="background:#FF2E93"></span>
+            </div>
+            <span class="price">$38</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-card">
+        <div class="item-art">
+          <svg viewBox="0 0 120 120" fill="none">
+            <path d="M30 34L15 44V60H30V108H90V60H105V44L90 34" stroke="#111" stroke-width="2"/>
+            <circle cx="60" cy="28" r="10" stroke="#111" stroke-width="2"/>
+            <rect x="30" y="44" width="60" height="60" fill="url(#halftone-ink)"/>
+          </svg>
+        </div>
+        <div class="item-body">
+          <div class="item-top"><h3>Pullover Hoodie</h3><span class="print-run">64/150</span></div>
+          <p class="desc">Brushed fleece, kangaroo pocket, back panel print.</p>
+          <div class="item-row">
+            <div class="swatches">
+              <span class="swatch" style="background:#111"></span>
+              <span class="swatch" style="background:#4A4A4A"></span>
+            </div>
+            <span class="price">$68</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-card">
+        <div class="item-art">
+          <svg viewBox="0 0 120 120" fill="none">
+            <path d="M35 20H85L90 40H30L35 20Z" stroke="#111" stroke-width="2"/>
+            <path d="M30 40L20 108H50L58 60H62L70 108H100L90 40" stroke="#111" stroke-width="2"/>
+            <rect x="22" y="42" width="76" height="20" fill="url(#halftone-ink)"/>
+          </svg>
+        </div>
+        <div class="item-body">
+          <div class="item-top"><h3>Cargo Pant</h3><span class="print-run">201/300</span></div>
+          <p class="desc">Ripstop nylon, tapered leg, screened back-pocket tag.</p>
+          <div class="item-row">
+            <div class="swatches">
+              <span class="swatch" style="background:#3D3D3D"></span>
+              <span class="swatch" style="background:#8C8471"></span>
+            </div>
+            <span class="price">$74</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-card">
+        <div class="item-art">
+          <svg viewBox="0 0 120 120" fill="none">
+            <path d="M20 60C20 40 38 28 60 28C82 28 100 40 100 60" stroke="#111" stroke-width="2"/>
+            <path d="M20 60H100V70C100 76 92 80 60 80C28 80 20 76 20 70V60Z" fill="url(#halftone-ink)" stroke="#111" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="item-body">
+          <div class="item-top"><h3>Bucket Hat</h3><span class="print-run">88/200</span></div>
+          <p class="desc">Reversible, reinforced brim, embroidered eyelets.</p>
+          <div class="item-row">
+            <div class="swatches">
+              <span class="swatch" style="background:#111"></span>
+              <span class="swatch" style="background:#FF2E93"></span>
+            </div>
+            <span class="price">$32</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-card">
+        <div class="item-art">
+          <svg viewBox="0 0 120 120" fill="none">
+            <path d="M35 30L18 44V106H102V44L85 30" stroke="#111" stroke-width="2"/>
+            <path d="M35 30C35 40 46 46 60 46C74 46 85 40 85 30" stroke="#111" stroke-width="2"/>
+            <path d="M18 60H102" stroke="#111" stroke-width="1.4" opacity="0.5"/>
+            <rect x="18" y="60" width="84" height="46" fill="url(#halftone-ink)"/>
+          </svg>
+        </div>
+        <div class="item-body">
+          <div class="item-top"><h3>Crewneck</h3><span class="print-run">140/250</span></div>
+          <p class="desc">Mid-weight fleece, ribbed cuffs, chest-and-sleeve print.</p>
+          <div class="item-row">
+            <div class="swatches">
+              <span class="swatch" style="background:#EDEAE3;border-color:#111"></span>
+              <span class="swatch" style="background:#111"></span>
+            </div>
+            <span class="price">$56</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="item-card">
+        <div class="item-art">
+          <svg viewBox="0 0 120 120" fill="none">
+            <path d="M28 40H92V102H28V40Z" stroke="#111" stroke-width="2"/>
+            <path d="M40 40V26C40 20 46 16 60 16C74 16 80 20 80 26V40" stroke="#111" stroke-width="2"/>
+            <rect x="28" y="60" width="64" height="42" fill="url(#halftone-ink)"/>
+          </svg>
+        </div>
+        <div class="item-body">
+          <div class="item-top"><h3>Canvas Tote</h3><span class="print-run">176/300</span></div>
+          <p class="desc">14oz canvas, reinforced base, single-color print.</p>
+          <div class="item-row">
+            <div class="swatches">
+              <span class="swatch" style="background:#8C8471"></span>
+              <span class="swatch" style="background:#111"></span>
+            </div>
+            <span class="price">$22</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="on-ink" id="about">
+  <div class="wrap about-grid">
+    <div class="about-copy">
+      <div class="kicker">How we work</div>
+      <h2>One shop. One screen at a time.</h2>
+      <p>COPY SHOP started on a photocopier in the back of a print studio. We still pull every print by hand. That's why runs stay small. No marketing gimmick.</p>
+      <div class="about-stats">
+        <div class="about-stat"><div class="num">004</div><div class="label">Current drop</div></div>
+        <div class="about-stat"><div class="num">300</div><div class="label">Max run size</div></div>
+        <div class="about-stat"><div class="num">6</div><div class="label">Pieces per drop</div></div>
+        <div class="about-stat"><div class="num">0</div><div class="label">Reprints, ever</div></div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <svg viewBox="0 0 200 160" fill="none">
+        <rect x="20" y="20" width="160" height="110" stroke="#EDEAE3" stroke-width="1.4"/>
+        <rect x="35" y="35" width="130" height="80" fill="url(#halftone)"/>
+        <path d="M20 20L35 35M180 20L165 35M20 130L35 115M180 130L165 115" stroke="#EDEAE3" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="fit" id="fit">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Registration</div>
+      <h2>Size guide.</h2>
+      <p>All measurements in inches, taken flat. When between sizes, most people size down on tees, true to size on everything else.</p>
+    </div>
+    <div class="reg-card">
+      <div class="crop tl" style="color:var(--ink-faint)"></div>
+      <div class="crop tr" style="color:var(--ink-faint)"></div>
+      <div class="crop bl" style="color:var(--ink-faint)"></div>
+      <div class="crop br" style="color:var(--ink-faint)"></div>
+      <table class="reg-table">
+        <thead>
+          <tr><th>Size</th><th>Chest</th><th>Length</th><th>Sleeve</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>S</td><td>38"</td><td>27"</td><td>24"</td></tr>
+          <tr><td>M</td><td>41"</td><td>28"</td><td>25"</td></tr>
+          <tr><td>L</td><td>44"</td><td>29"</td><td>26"</td></tr>
+          <tr><td>XL</td><td>47"</td><td>30"</td><td>27"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="on-ink" id="press">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">In print</div>
+      <h2>What people are saying.</h2>
+    </div>
+    <div class="press-grid">
+      <div class="clip">
+        <p class="quote">"Numbered runs that actually sell out — not a fake countdown timer. Refreshing in a category full of them."</p>
+        <div class="who">— Concrete Weekly</div>
+      </div>
+      <div class="clip">
+        <p class="quote">"The print's a little crooked. In a good way. You can't fake that with a heat press."</p>
+        <div class="who">— Thread &amp; Static Zine</div>
+      </div>
+      <div class="clip">
+        <p class="quote">"Drop 002 sold out in four hours. Drop 003 sold out in ninety minutes. We're watching Drop 004 closely."</p>
+        <div class="who">— Lowfreq Culture Notes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="signup" id="signup">
+  <div class="wrap">
+    <div class="signup-card">
+      <div>
+        <h2>Get the next drop first.</h2>
+        <p>One email per drop. We'll tell you what's printing, how many, and when it goes live — nothing else.</p>
+      </div>
+      <div>
+        <form class="signup-form" onsubmit="return false;">
+          <input type="email" placeholder="you@example.com" aria-label="Email address" required>
+          <button type="submit">Sign up</button>
+        </form>
+        <p class="form-note">No spam, just a heads-up when the next drop lands.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">COPY SHOP</div>
+        <p>Small-run streetwear, screen-printed by hand, one drop at a time.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Shop</h5>
+        <a href="#drop">Latest drop</a>
+        <a href="#fit">Size guide</a>
+        <a href="#">Order status</a>
+      </div>
+      <div class="footer-col">
+        <h5>Studio</h5>
+        <a href="#about">About</a>
+        <a href="#press">Press</a>
+        <a href="#">Wholesale</a>
+      </div>
+      <div class="footer-col">
+        <h5>Say hello</h5>
+        <a href="#">hello@copyshop.co</a>
+        <a href="#">Instagram</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Portfolio project — not a real shop yet. Built with HTML, CSS, and too many halftone dots.</span>
+      <span>Built for portfolio showcase</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
